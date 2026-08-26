@@ -1,0 +1,61 @@
+// Package server wires up the SSH server that serves the portfolio TUI.
+package server
+
+import (
+	"net"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"charm.land/ssh"
+	"charm.land/wish/v2"
+	"charm.land/wish/v2/activeterm"
+	"charm.land/wish/v2/bubbletea"
+	"charm.land/wish/v2/logging"
+	"charm.land/wish/v2/ratelimiter"
+	"golang.org/x/time/rate"
+
+	"github.com/manik-prakash/sshManik/internal/ui"
+)
+
+// Config controls how the SSH server binds and behaves.
+type Config struct {
+	Host        string
+	Port        string
+	HostKeyPath string
+	IdleTimeout time.Duration
+	MaxTimeout  time.Duration
+	Banner      string
+}
+
+// New builds the wish SSH server. Not calling WithPasswordAuth/WithPublicKeyAuth
+// leaves both handlers nil, which makes charm.land/ssh set NoClientAuth=true —
+// visitors connect with zero prompts, no keypair required.
+func New(cfg Config) (*ssh.Server, error) {
+	teaHandler := func(sess ssh.Session) (tea.Model, []tea.ProgramOption) {
+		pty, _, ok := sess.Pty()
+		width, height := 80, 24
+		if ok {
+			width, height = pty.Window.Width, pty.Window.Height
+		}
+		m := ui.NewRootModel(width, height)
+		return m, nil
+	}
+
+	limiter := ratelimiter.NewRateLimiter(rate.Every(time.Second), 5, 1024)
+
+	return wish.NewServer(
+		wish.WithAddress(net.JoinHostPort(cfg.Host, cfg.Port)),
+		wish.WithHostKeyPath(cfg.HostKeyPath),
+		wish.WithBanner(cfg.Banner),
+		wish.WithIdleTimeout(cfg.IdleTimeout),
+		wish.WithMaxTimeout(cfg.MaxTimeout),
+		wish.WithMiddleware(
+			// Composed first-to-last, executed last-to-first: ratelimiter runs
+			// outermost (first), bubbletea runs innermost (last, closest to the app).
+			bubbletea.Middleware(teaHandler),
+			activeterm.Middleware(),
+			logging.Middleware(),
+			ratelimiter.Middleware(limiter),
+		),
+	)
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=SSH TUI Portfolio
+After=network.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+ExecStart=/opt/portfolio/bin/portfolio -port 23234 -host-key-path /etc/portfolio/ssh_host_ed25519_key
+Restart=on-failure
+RestartSec=5
+WorkingDirectory=/opt/portfolio
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
