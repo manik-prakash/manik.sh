@@ -14,9 +14,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/ssh"
 
-	"github.com/manik-prakash/sshManik/internal/github"
-	"github.com/manik-prakash/sshManik/internal/server"
-	"github.com/manik-prakash/sshManik/internal/ui"
+	"github.com/manik-prakash/manik.sh/internal/github"
+	"github.com/manik-prakash/manik.sh/internal/server"
+	"github.com/manik-prakash/manik.sh/internal/ui"
 )
 
 func main() {

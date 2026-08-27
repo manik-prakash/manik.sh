@@ -14,8 +14,8 @@ import (
 	"charm.land/wish/v2/ratelimiter"
 	"golang.org/x/time/rate"
 
-	"github.com/manik-prakash/sshManik/internal/github"
-	"github.com/manik-prakash/sshManik/internal/ui"
+	"github.com/manik-prakash/manik.sh/internal/github"
+	"github.com/manik-prakash/manik.sh/internal/ui"
 )
 
 // Config controls how the SSH server binds and behaves.

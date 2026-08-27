@@ -1,4 +1,4 @@
-module github.com/manik-prakash/sshManik
+module github.com/manik-prakash/manik.sh
 
 go 1.26.1
 

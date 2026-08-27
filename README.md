@@ -1,4 +1,4 @@
-# sshManik
+# manik.sh
 
 Manik Prakash's portfolio, served as a terminal UI over SSH.
 

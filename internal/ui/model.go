@@ -10,8 +10,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/manik-prakash/sshManik/internal/content"
-	"github.com/manik-prakash/sshManik/internal/github"
+	"github.com/manik-prakash/manik.sh/internal/content"
+	"github.com/manik-prakash/manik.sh/internal/github"
 )
 
 const tagline = "Full-stack engineer building |. Ex-Intern @ Arcon."
