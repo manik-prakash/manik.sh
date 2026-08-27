@@ -24,31 +24,50 @@ type drilldown struct {
 	items         []detailItem
 	showingDetail bool
 	width, height int
+	glamourStyle  string
 }
 
-func newDrilldown(items []detailItem, width, height int) drilldown {
+// drilldownDelegate builds a list delegate styled for the given theme.
+// Shared by newDrilldown (construction) and drilldown.ApplyTheme.
+func drilldownDelegate(t Theme) list.ItemDelegate {
+	delegate := list.NewDefaultDelegate()
+	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Foreground(t.Primary).BorderLeftForeground(t.Primary)
+	delegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.Foreground(t.Muted).BorderLeftForeground(t.Primary)
+	return delegate
+}
+
+func newDrilldown(items []detailItem, width, height int, t Theme) drilldown {
 	listItems := make([]list.Item, len(items))
 	for i, it := range items {
 		listItems[i] = it
 	}
 
-	delegate := list.NewDefaultDelegate()
-	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.Foreground(colorAccent).BorderLeftForeground(colorAccent)
-	delegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.Foreground(colorMuted).BorderLeftForeground(colorAccent)
-
-	l := list.New(listItems, delegate, width, height)
+	l := list.New(listItems, drilldownDelegate(t), width, height)
 	l.SetShowTitle(false)
 	l.SetShowStatusBar(false)
 	l.SetShowHelp(false)
 	l.DisableQuitKeybindings()
+	// `/` is reserved globally for the command palette (see command.go).
+	l.KeyMap.Filter.SetEnabled(false)
 
 	d := drilldown{
-		list:   l,
-		detail: viewport.New(viewport.WithWidth(width), viewport.WithHeight(height)),
-		items:  items,
+		list:         l,
+		detail:       viewport.New(viewport.WithWidth(width), viewport.WithHeight(height)),
+		items:        items,
+		glamourStyle: t.GlamourStyle,
 	}
 	d.SetSize(width, height)
 	return d
+}
+
+// ApplyTheme restyles the list and, if a detail is open, re-renders it at
+// the new theme's glamour style.
+func (d *drilldown) ApplyTheme(t Theme) {
+	d.glamourStyle = t.GlamourStyle
+	d.list.SetDelegate(drilldownDelegate(t))
+	if d.showingDetail {
+		d.renderSelected()
+	}
 }
 
 // SetSize resizes both the list and the detail viewport, re-wrapping the
@@ -65,7 +84,7 @@ func (d *drilldown) SetSize(width, height int) {
 
 func (d *drilldown) renderSelected() {
 	if it, ok := d.list.SelectedItem().(detailItem); ok {
-		d.detail.SetContent(renderMarkdown(it.Markdown(), d.width))
+		d.detail.SetContent(renderMarkdown(it.Markdown(), d.width, d.glamourStyle))
 	}
 }
 
