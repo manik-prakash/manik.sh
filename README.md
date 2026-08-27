@@ -24,6 +24,51 @@ Editing content (bio, a job, a project) means editing a markdown file under
 `internal/content/content/` and rebuilding — no Go changes needed for content
 updates.
 
+## Command palette
+
+Press `/` from anywhere to open a one-line command prompt, mirroring the
+"press / for terminal" feature on manik-prakash.tech:
+
+| Command | Effect |
+|---|---|
+| `whoami` | Jump to About |
+| `cd <section>` | Jump to a section, fuzzy-matched (`cd exp`, `cd projects`) |
+| `resume` / `contact` | Jump to Contact |
+| `help` | Show the full keybinding help |
+| `theme <name>` | Switch color theme, fuzzy-matched (`theme drac`, `theme matrix`) |
+| `theme` / `theme list` | List available themes |
+| `clear` / `menu` | Return to the menu |
+| `exit` / `quit` | Quit the session |
+
+`esc` closes the palette without acting on it.
+
+## Themes
+
+15 curated themes spanning dark to light — `teal` (default), `dracula`,
+`matrix`, `nord`, `gruvbox`, `monokai`, `one-dark`, `tokyo-night`,
+`catppuccin-mocha`, `amber`, `solarized-dark`, `solarized-light`,
+`catppuccin-latte`, `paper`, `ascii` (a no-color, accessibility-friendly
+option). Switch with `/ theme <name>`. Each theme pairs its accent colors
+with a matching glamour markdown style, so rendered content stays coherent
+with the chrome. The choice is session-only — reconnecting always starts
+back on `teal`.
+
+## GitHub Activity section
+
+The Activity section renders a contribution heatmap fetched from GitHub's
+GraphQL API. This needs a `GITHUB_TOKEN` environment variable (a classic
+Personal Access Token with `read:user` scope — GitHub's contribution data has
+no unauthenticated endpoint). One token is held server-side and its result is
+cached in memory for an hour and shared across every visitor, so the server
+makes at most one GitHub API call per hour regardless of traffic. Without
+`GITHUB_TOKEN` set, the section shows a fallback message instead of crashing
+the session.
+
+```sh
+export GITHUB_TOKEN=ghp_xxxxxxxxxxxx
+make dev
+```
+
 ## Verifying the host key
 
 SSH has no certificate authority the way HTTPS does — the first time you
