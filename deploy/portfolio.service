@@ -6,6 +6,9 @@ After=network.target
 Type=simple
 User=portfolio
 Group=portfolio
+# Holds GITHUB_TOKEN for the Activity section; "-" prefix means it's optional
+# (the section falls back gracefully if the file or token is missing).
+EnvironmentFile=-/etc/portfolio/env
 ExecStart=/opt/portfolio/bin/portfolio -port 23234 -host-key-path /etc/portfolio/ssh_host_ed25519_key
 Restart=on-failure
 RestartSec=5

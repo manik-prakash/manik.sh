@@ -27,7 +27,12 @@ fi
 echo "Host key fingerprint (publish this on manik-prakash.tech for visitors to verify):"
 ssh-keygen -lf /etc/portfolio/ssh_host_ed25519_key.pub
 
-# 5. Install the systemd unit (copy deploy/portfolio.service to the VPS first).
+# 5. GitHub token for the Activity section (optional - the section falls
+#    back gracefully without it). Create /etc/portfolio/env manually with:
+#      GITHUB_TOKEN=ghp_xxxxxxxxxxxx
+#    then: chmod 600 /etc/portfolio/env && chown portfolio:portfolio /etc/portfolio/env
+
+# 6. Install the systemd unit (copy deploy/portfolio.service to the VPS first).
 cp portfolio.service /etc/systemd/system/portfolio.service
 systemctl daemon-reload
 systemctl enable --now portfolio
