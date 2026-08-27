@@ -14,6 +14,7 @@ import (
 	"charm.land/wish/v2/ratelimiter"
 	"golang.org/x/time/rate"
 
+	"github.com/manik-prakash/sshManik/internal/github"
 	"github.com/manik-prakash/sshManik/internal/ui"
 )
 
@@ -25,19 +26,26 @@ type Config struct {
 	IdleTimeout time.Duration
 	MaxTimeout  time.Duration
 	Banner      string
+
+	GitHubToken    string
+	GitHubUsername string
 }
 
 // New builds the wish SSH server. Not calling WithPasswordAuth/WithPublicKeyAuth
 // leaves both handlers nil, which makes charm.land/ssh set NoClientAuth=true —
 // visitors connect with zero prompts, no keypair required.
 func New(cfg Config) (*ssh.Server, error) {
+	// One shared client for the whole server: its cache is keyed by nothing
+	// but time, so every session benefits from the same cached fetch.
+	gh := github.NewClient(cfg.GitHubToken)
+
 	teaHandler := func(sess ssh.Session) (tea.Model, []tea.ProgramOption) {
 		pty, _, ok := sess.Pty()
 		width, height := 80, 24
 		if ok {
 			width, height = pty.Window.Width, pty.Window.Height
 		}
-		m := ui.NewRootModel(width, height)
+		m := ui.NewRootModel(width, height, gh, cfg.GitHubUsername)
 		return m, nil
 	}
 

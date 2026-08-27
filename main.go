@@ -14,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/ssh"
 
+	"github.com/manik-prakash/sshManik/internal/github"
 	"github.com/manik-prakash/sshManik/internal/server"
 	"github.com/manik-prakash/sshManik/internal/ui"
 )
@@ -27,11 +28,15 @@ func main() {
 	flag.DurationVar(&cfg.IdleTimeout, "idle-timeout", 5*time.Minute, "disconnect sessions idle longer than this")
 	flag.DurationVar(&cfg.MaxTimeout, "max-timeout", 30*time.Minute, "disconnect any session longer than this")
 	flag.StringVar(&cfg.Banner, "banner", "Welcome to Manik Prakash's terminal portfolio.\r\n", "SSH pre-auth banner text")
+	flag.StringVar(&cfg.GitHubUsername, "github-username", "manik-prakash", "GitHub username for the Activity section")
 	flag.BoolVar(&local, "local", false, "run the TUI directly in this terminal instead of starting an SSH server")
 	flag.Parse()
 
+	cfg.GitHubToken = os.Getenv("GITHUB_TOKEN")
+
 	if local {
-		if _, err := tea.NewProgram(ui.NewRootModel(0, 0)).Run(); err != nil {
+		gh := github.NewClient(cfg.GitHubToken)
+		if _, err := tea.NewProgram(ui.NewRootModel(0, 0, gh, cfg.GitHubUsername)).Run(); err != nil {
 			log.Fatalf("local run error: %v", err)
 		}
 		return
