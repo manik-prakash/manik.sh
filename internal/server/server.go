@@ -31,6 +31,19 @@ type Config struct {
 	GitHubUsername string
 }
 
+// goodbyeMiddleware prints a short on-brand line to the session right after
+// the TUI exits (alt-screen already torn down) but before the SSH channel
+// closes — placed directly around bubbletea's middleware in the stack so it
+// runs immediately after program.Run() returns.
+func goodbyeMiddleware() wish.Middleware {
+	return func(next ssh.Handler) ssh.Handler {
+		return func(sess ssh.Session) {
+			next(sess)
+			wish.Println(sess, "Thanks for stopping by — reach me at manikprakash74@gmail.com.")
+		}
+	}
+}
+
 // New builds the wish SSH server. Not calling WithPasswordAuth/WithPublicKeyAuth
 // leaves both handlers nil, which makes charm.land/ssh set NoClientAuth=true —
 // visitors connect with zero prompts, no keypair required.
@@ -60,7 +73,10 @@ func New(cfg Config) (*ssh.Server, error) {
 		wish.WithMiddleware(
 			// Composed first-to-last, executed last-to-first: ratelimiter runs
 			// outermost (first), bubbletea runs innermost (last, closest to the app).
+			// goodbyeMiddleware sits directly around bubbletea so it runs right
+			// after the TUI program exits, before the SSH channel closes.
 			bubbletea.Middleware(teaHandler),
+			goodbyeMiddleware(),
 			activeterm.Middleware(),
 			logging.Middleware(),
 			ratelimiter.Middleware(limiter),
