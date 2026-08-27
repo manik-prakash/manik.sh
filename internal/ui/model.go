@@ -209,11 +209,18 @@ func (m *RootModel) runCommand() tea.Cmd {
 		m.command.feedback = "available themes: " + themeList()
 		m.command.feedbackIsError = false
 		m.command.input.SetValue("")
+		// The feedback line makes the footer one row taller. In AltScreen
+		// mode the renderer's frame size is fixed to the terminal's actual
+		// dimensions, so without recomputing layout() here the body area
+		// stays sized for the old, shorter footer and this new line gets
+		// silently clipped off the bottom of the screen.
+		m.layout()
 		return nil
 	case actionError:
 		m.command.feedback = result.message
 		m.command.feedbackIsError = true
 		m.command.input.SetValue("")
+		m.layout()
 		return nil
 	default:
 		m.command.Close()
